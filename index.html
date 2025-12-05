@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Crypto Calculator</title>
+
+  <style>
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: linear-gradient(to bottom right, #7c3aed, #6d28d9, #4f46e5);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      padding: 20px;
+    }
+
+    .container {
+      background: #fff;
+      width: 100%;
+      max-width: 420px;
+      border-radius: 25px;
+      overflow: hidden;
+      box-shadow: 0 20px 40px rgba(0,0,0,0.15);
+    }
+
+    .tabs {
+      display: flex;
+      background: #f1f1f1;
+    }
+
+    .tab-btn {
+      flex: 1;
+      padding: 15px;
+      font-weight: bold;
+      cursor: pointer;
+      text-align: center;
+      border: none;
+      background: transparent;
+      transition: 0.2s ease;
+    }
+
+    .tab-btn.active {
+      background: #fff;
+      color: #7c3aed;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    }
+
+    .screen {
+      background: #111;
+      color: #fff;
+      text-align: right;
+      padding: 25px;
+      font-size: 38px;
+      border-radius: 20px;
+      margin-bottom: 20px;
+      min-height: 70px;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+    }
+
+    button {
+      padding: 18px;
+      border-radius: 14px;
+      border: none;
+      font-size: 20px;
+      font-weight: bold;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    .btn-op {
+      background: #7c3aed;
+      color: #fff;
+    }
+
+    .btn-op:hover {
+      background: #6d28d9;
+    }
+
+    .btn-eq {
+      background: #4f46e5;
+      color: #fff;
+    }
+
+    .btn-clear {
+      background: #ef4444;
+      color: #fff;
+    }
+
+    .section {
+      padding: 25px;
+    }
+
+    input, select {
+      padding: 13px;
+      border-radius: 12px;
+      border: 2px solid #ccc;
+      width: 100%;
+      outline: none;
+      font-size: 16px;
+    }
+
+    input:focus, select:focus {
+      border-color: #7c3aed;
+    }
+
+    .swap-btn {
+      margin: 15px auto;
+      display: block;
+      padding: 10px 14px;
+      font-size: 18px;
+      border-radius: 50%;
+      background: #ede9fe;
+      color: #7c3aed;
+      cursor: pointer;
+    }
+
+    .swap-btn:hover {
+      background: #ddd6fe;
+    }
+
+    .rates-box {
+      background: #f9fafb;
+      padding: 15px;
+      border-radius: 14px;
+      margin-top: 20px;
+    }
+  </style>
+</head>
+
+<body>
+
+<div class="container">
+  
+  <!-- Tabs -->
+  <div class="tabs">
+    <button id="calcTab" class="tab-btn active">Calculator</button>
+    <button id="cryptoTab" class="tab-btn">Crypto Convert</button>
+  </div>
+
+  <!-- CALCULATOR MODE -->
+  <div id="calculator" class="section">
+
+    <div id="screen" class="screen">0</div>
+
+    <div class="grid">
+      <button class="btn" data-num="7">7</button>
+      <button class="btn" data-num="8">8</button>
+      <button class="btn" data-num="9">9</button>
+      <button class="btn-op" data-op="÷">÷</button>
+
+      <button class="btn" data-num="4">4</button>
+      <button class="btn" data-num="5">5</button>
+      <button class="btn" data-num="6">6</button>
+      <button class="btn-op" data-op="×">×</button>
+
+      <button class="btn" data-num="1">1</button>
+      <button class="btn" data-num="2">2</button>
+      <button class="btn" data-num="3">3</button>
+      <button class="btn-op" data-op="-">−</button>
+
+      <button class="btn" data-num="0">0</button>
+      <button id="decimal">.</button>
+      <button class="btn-eq" id="equals">=</button>
+      <button class="btn-op" data-op="+">+</button>
+
+      <button class="btn-clear" id="clear" style="grid-column: span 4;">Clear</button>
+    </div>
+  </div>
+
+  <!-- CRYPTO MODE -->
+  <div id="crypto" class="section" style="display:none;">
+    
+    <h2 style="font-size:24px; margin-bottom:20px;">Crypto Converter</h2>
+
+    <label>From:</label>
+    <input type="number" id="amount" placeholder="Enter amount">
+
+    <select id="fromCrypto">
+      <option>USDT</option>
+      <option>BTC</option>
+      <option>ETH</option>
+      <option>BNB</option>
+      <option>SOL</option>
+    </select>
+
+    <button class="swap-btn" id="swap">⇅</button>
+
+    <label>To:</label>
+    <input type="text" id="result" placeholder="Result" readonly>
+
+    <select id="toCrypto">
+      <option>BTC</option>
+      <option>USDT</option>
+      <option>ETH</option>
+      <option>BNB</option>
+      <option>SOL</option>
+    </select>
+
+    <button id="convert" style="margin-top:15px; width:100%; padding:14px; background:#7c3aed; color:#fff; border-radius:14px; font-size:18px;">
+      Convert
+    </button>
+
+    <div id="ratesBox" class="rates-box"></div>
+  </div>
+
+</div>
+
+<script>
+/* ---------------------------- TAB SWITCH ----------------------------- */
+document.getElementById("calcTab").onclick = () => {
+  document.getElementById("calculator").style.display = "block";
+  document.getElementById("crypto").style.display = "none";
+  document.getElementById("calcTab").classList.add("active");
+  document.getElementById("cryptoTab").classList.remove("active");
+};
+
+document.getElementById("cryptoTab").onclick = () => {
+  document.getElementById("crypto").style.display = "block";
+  document.getElementById("calculator").style.display = "none";
+  document.getElementById("cryptoTab").classList.add("active");
+  document.getElementById("calcTab").classList.remove("active");
+};
+
+/* ---------------------------- CALCULATOR ------------------------------ */
+let display = "0";
+let prev = null;
+let op = null;
+let wait = false;
+
+const screen = document.getElementById("screen");
+
+function updateScreen() {
+  screen.innerText = display;
+}
+
+document.querySelectorAll("[data-num]").forEach(btn => {
+  btn.onclick = () => {
+    let digit = btn.getAttribute("data-num");
+    if (wait) {
+      display = digit;
+      wait = false;
+    } else {
+      display = display === "0" ? digit : display + digit;
+    }
+    updateScreen();
+  };
+});
+
+document.getElementById("decimal").onclick = () => {
+  if (!display.includes(".")) {
+    display += ".";
+    updateScreen();
+  }
+};
+
+document.querySelectorAll("[data-op]").forEach(btn => {
+  btn.onclick = () => {
+    let nextOp = btn.getAttribute("data-op");
+    let value = parseFloat(display);
+
+    if (prev === null) {
+      prev = value;
+    } else if (op) {
+      prev = calculate(prev, value, op);
+      display = String(prev);
+    }
+
+    op = nextOp;
+    wait = true;
+    updateScreen();
+  };
+});
+
+function calculate(a, b, operator) {
+  if (operator === "+") return a + b;
+  if (operator === "-") return a - b;
+  if (operator === "×") return a * b;
+  if (operator === "÷") return b !== 0 ? a / b : 0;
+  return b;
+}
+
+document.getElementById("equals").onclick = () => {
+  if (prev !== null && op) {
+    display = String(calculate(prev, parseFloat(display), op));
+    prev = null;
+    op = null;
+    wait = true;
+    updateScreen();
+  }
+};
+
+document.getElementById("clear").onclick = () => {
+  display = "0";
+  prev = null;
+  op = null;
+  wait = false;
+  updateScreen();
+};
+
+/* ---------------------------- CRYPTO CONVERTER ------------------------------ */
+let rates = null;
+
+async function fetchRates() {
+  const res = await fetch(
+    "https://api.coingecko.com/api/v3/simple/price?ids=bitcoin,ethereum,binancecoin,solana,tether&vs_currencies=usd"
+  );
+  const data = await res.json();
+
+  rates = {
+    USDT: 1,
+    BTC: data.bitcoin.usd,
+    ETH: data.ethereum.usd,
+    BNB: data.binancecoin.usd,
+    SOL: data.solana.usd
+  };
+
+  let box = document.getElementById("ratesBox");
+  box.innerHTML = "<h4>Current Prices (USD)</h4>";
+
+  Object.entries(rates).forEach(([c, r]) => {
+    box.innerHTML += `<div style="display:flex; justify-content:space-between;">
+      <span>${c}:</span>
+      <span>$${r.toLocaleString()}</span>
+    </div>`;
+  });
+}
+
+fetchRates();
+setInterval(fetchRates, 30000);
+
+document.getElementById("swap").onclick = () => {
+  let from = document.getElementById("fromCrypto");
+  let to = document.getElementById("toCrypto");
+
+  let temp = from.value;
+  from.value = to.value;
+  to.value = temp;
+};
+
+document.getElementById("convert").onclick = () => {
+  if (!rates) return;
+
+  let amount = parseFloat(document.getElementById("amount").value);
+  let from = document.getElementById("fromCrypto").value;
+  let to = document.getElementById("toCrypto").value;
+
+  if (!amount) return;
+
+  let usd = amount * rates[from];
+  let value = usd / rates[to];
+
+  document.getElementById("result").value = value.toFixed(8);
+};
+</script>
+
+</body>
+</html>
